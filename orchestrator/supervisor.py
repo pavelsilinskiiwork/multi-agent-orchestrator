@@ -156,6 +156,9 @@ def run_acceptance(code: str, tests: str, timeout: float = ACCEPTANCE_TIMEOUT) -
         (root / "module.py").write_text(code, encoding="utf-8")
         (root / "test_acceptance.py").write_text(tests, encoding="utf-8")
         env = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(root), "PYTHONDONTWRITEBYTECODE": "1", "LANG": "C.UTF-8"}
+        for name in ("SYSTEMROOT", "TEMP", "TMP"):  # needed to start Python on Windows; not secrets
+            if name in os.environ:
+                env[name] = os.environ[name]
         cmd = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--no-header", "test_acceptance.py"]
         try:
             done = subprocess.run(cmd, cwd=root, env=env, capture_output=True, text=True, timeout=timeout)
